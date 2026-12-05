@@ -75,6 +75,7 @@
 #include "prx/libSceNKWebKit/include/WebCoreGeometryDumpExports.hpp"
 #include "prx/libSceNKWebKit/include/WebCoreLayoutExports.hpp"
 #include "prx/libSceNKWebKit/include/WebCoreTransformExports.hpp"
+#include "prx/libSceNKWebKit/include/ScaleSkewIdentityTransformExports.hpp"
 #include "prx/libSceNKWebKit/include/WebCoreParsersExports.hpp"
 #include "prx/libSceNKWebKit/include/VPCodecExports.hpp"
 #include "prx/libSceNKWebKit/include/WebCoreValueHelpersExports.hpp"
