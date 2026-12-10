@@ -197,15 +197,28 @@ void APS5_VABI FreePolicy(void* policy) {
 LibreSslStack* CopyPolicies(const LibreSslStack* policies) {
     auto* const copy = sk_new_nid_postfix(nullptr);
     if (!copy) return nullptr;
-    for (int index = 0; index < sk_num_nid_postfix(policies); ++index) {
-        auto* const policy = static_cast<Asn1Object_nid_no_patch*>(sk_value_nid_postfix(policies, index));
-        Asn1Object_nid_no_patch* duplicate = policy;
-        if (policy && (policy->flags & ObjectDynamic)) duplicate = DuplicateObject_nid_no_patch(policy);
-        if (!duplicate || sk_push_nid_postfix(copy, duplicate) <= 0) {
-            if (duplicate != policy) FreePolicy(duplicate);
-            sk_pop_free_nid_postfix(copy, FreePolicy);
-            return nullptr;
+    try {
+        for (int index = 0; index < sk_num_nid_postfix(policies); ++index) {
+            auto* const policy = static_cast<Asn1Object_nid_no_patch*>(sk_value_nid_postfix(policies, index));
+            Asn1Object_nid_no_patch fields{};
+            if (policy) {
+                const int savedErrno = errno;
+                const bool readable = GuestCopyIn_nid_no_patch(&fields, policy, sizeof(fields)) &&
+                    (!fields.data || fields.length <= 0 || GuestReadable_nid_no_patch(fields.data, static_cast<std::size_t>(fields.length)));
+                errno = savedErrno;
+                if (!readable) throw std::invalid_argument("X509_STORE_CTX_init: unreadable verify parameter policy");
+            }
+            Asn1Object_nid_no_patch* duplicate = policy;
+            if (policy && (fields.flags & ObjectDynamic)) duplicate = DuplicateObject_nid_no_patch(policy);
+            if (!duplicate || sk_push_nid_postfix(copy, duplicate) <= 0) {
+                if (duplicate != policy) FreePolicy(duplicate);
+                sk_pop_free_nid_postfix(copy, FreePolicy);
+                return nullptr;
+            }
         }
+    } catch (...) {
+        sk_pop_free_nid_postfix(copy, FreePolicy);
+        throw;
     }
     return copy;
 }
