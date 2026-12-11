@@ -82,21 +82,21 @@ std::size_t FindSet(const char16_t* text, const char16_t* set, bool matches, con
 extern "C" {
 
 std::int32_t APS5_VABI u_strspn_nid_postfix(const char16_t* text, const char16_t* set) {
-    if (!text || !set) NotImplemented_nid_no_patch(__func__);
+    if (!text || !set) GuestFault_nid_no_patch(__func__);
     const auto position = FindSet(text, set, false, __func__);
     if (position > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max())) NotImplemented_nid_no_patch(__func__);
     return static_cast<std::int32_t>(position);
 }
 
 std::int32_t APS5_VABI u_strcspn_nid_postfix(const char16_t* text, const char16_t* set) {
-    if (!text || !set) NotImplemented_nid_no_patch(__func__);
+    if (!text || !set) GuestFault_nid_no_patch(__func__);
     const auto position = FindSet(text, set, true, __func__);
     if (position > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max())) NotImplemented_nid_no_patch(__func__);
     return static_cast<std::int32_t>(position);
 }
 
 char16_t* APS5_VABI u_strpbrk_nid_postfix(const char16_t* text, const char16_t* set) {
-    if (!text || !set) NotImplemented_nid_no_patch(__func__);
+    if (!text || !set) GuestFault_nid_no_patch(__func__);
     GuestText setText(set, __func__);
     GuestText guestText(text, __func__);
     const auto position = FindSet(guestText, 0, setText, true);
@@ -105,13 +105,13 @@ char16_t* APS5_VABI u_strpbrk_nid_postfix(const char16_t* text, const char16_t* 
 }
 
 char16_t* APS5_VABI u_strtok_r_nid_postfix(char16_t* source, const char16_t* delimiters, char16_t** state) {
-    if (!state) NotImplemented_nid_no_patch(__func__);
+    if (!state) GuestFault_nid_no_patch(__func__);
     const GuestPtr<char16_t*> continuation(state);
     auto* text = source;
     if (!text && !continuation.CopyIn(text)) NotImplemented_nid_no_patch(__func__);
     if (!text) return nullptr;
-    if (!delimiters) NotImplemented_nid_no_patch(__func__);
     if (!continuation.CopyOut(text)) NotImplementedAt_nid_no_patch(__func__, __FILE__, __LINE__);
+    if (!delimiters) GuestFault_nid_no_patch(__func__);
     GuestText delimiterText(delimiters, __func__);
     GuestText guestText(text, __func__);
     const auto skipped = FindSet(guestText, 0, delimiterText, false);

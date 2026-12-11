@@ -12,6 +12,7 @@
 #include <limits>
 #include <new>
 #include <source_location>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -62,6 +63,13 @@ void Require(bool condition, std::source_location location = std::source_locatio
 }
 
 template<typename TCall>
+bool Faults(TCall call) {
+    try { call(); }
+    catch (const std::runtime_error& error) { return std::string(error.what()).find("faults on") != std::string::npos; }
+    return false;
+}
+
+template<typename TCall>
 void Throws(TCall call) {
     try { call(); }
     catch (const std::exception&) { return; }
@@ -94,9 +102,9 @@ void Memory() {
         Require(u_memset_nid_postfix(nullptr, 0xffff, count) == nullptr);
         Require(u_memmove_nid_postfix(original.data(), nullptr, count) == original.data());
     }
-    Throws([&] { u_memmove_nid_postfix(nullptr, original.data(), 1); });
-    Throws([&] { u_memmove_nid_postfix(original.data(), nullptr, 1); });
-    Throws([&] { u_memset_nid_postfix(nullptr, 0, 1); });
+    Require(Faults([&] { u_memmove_nid_postfix(nullptr, original.data(), 1); }));
+    Require(Faults([&] { u_memmove_nid_postfix(original.data(), nullptr, 1); }));
+    Require(Faults([&] { u_memset_nid_postfix(nullptr, 0, 1); }));
 }
 
 void MappedMemory() {
@@ -245,9 +253,9 @@ void Characters() {
     Require(u_memrchr_nid_postfix(nullptr, 0xdfff, 7) == nullptr);
     Require(u_strchr_nid_postfix(nullptr, 0xd800) == nullptr);
     Require(u_strrchr_nid_postfix(nullptr, 0xdfff) == nullptr);
-    Throws([&] { u_memchr_nid_postfix(nullptr, 'a', 1); });
+    Require(Faults([&] { u_memchr_nid_postfix(nullptr, 'a', 1); }));
     Throws([&] { u_memrchr_nid_postfix(nullptr, 'a', 1); });
-    Throws([&] { u_strchr_nid_postfix(nullptr, 'a'); });
+    Require(Faults([&] { u_strchr_nid_postfix(nullptr, 'a'); }));
     Throws([&] { u_strrchr_nid_postfix(nullptr, 'a'); });
     Require(text == original);
 }

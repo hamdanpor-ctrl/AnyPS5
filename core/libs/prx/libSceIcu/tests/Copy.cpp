@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 
@@ -115,6 +117,24 @@ void NonpositiveCounts() {
     }
 }
 
+template<typename TCall>
+bool Faults(TCall call) {
+    try { call(); }
+    catch (const std::runtime_error& error) { return std::string(error.what()).find("faults on") != std::string::npos; }
+    return false;
+}
+
+void NullBuffersFault() {
+    auto destination = Pattern();
+    const char16_t source[] = u"ab";
+    Require(Faults([&] { u_strcpy_nid_postfix(nullptr, source); }), "strcpy null destination faults");
+    Require(Faults([&] { u_strcpy_nid_postfix(destination.data(), nullptr); }), "strcpy null source faults");
+    Require(Faults([&] { u_strcat_nid_postfix(nullptr, source); }), "strcat null destination faults");
+    Require(Faults([&] { u_strncpy_nid_postfix(destination.data(), nullptr, 1); }), "strncpy null source faults");
+    Require(Faults([&] { u_strncat_nid_postfix(nullptr, source, 1); }), "strncat null destination faults");
+    Require(Faults([&] { u_memcpy_nid_postfix(nullptr, source, 1); }), "memcpy null destination faults");
+}
+
 void SharedStorage() {
     auto initial = Pattern();
     initial[3] = u'P';
@@ -151,6 +171,7 @@ void SharedStorage() {
 } // namespace
 
 int main() {
+    NullBuffersFault();
     NonpositiveCounts();
     SharedStorage();
     for (const auto& source : Sources()) {

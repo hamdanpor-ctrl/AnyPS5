@@ -10,6 +10,8 @@
 #include <limits>
 #include <new>
 #include <source_location>
+#include <stdexcept>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -55,6 +57,13 @@ void Require(bool condition, std::source_location location = std::source_locatio
 }
 
 template<typename TCall>
+bool Faults(TCall call) {
+    try { call(); }
+    catch (const std::runtime_error& error) { return std::string(error.what()).find("faults on") != std::string::npos; }
+    return false;
+}
+
+template<typename TCall>
 void Throws(TCall call) {
     try { call(); }
     catch (const std::exception&) { return; }
@@ -82,9 +91,9 @@ void SetSearches() {
     Require(u_strcspn_nid_postfix(text.data(), u"") == 8);
     Require(u_strpbrk_nid_postfix(text.data(), u"") == nullptr);
     Require(text == before);
-    Throws([&] { u_strspn_nid_postfix(nullptr, set.data()); });
-    Throws([&] { u_strcspn_nid_postfix(text.data(), nullptr); });
-    Throws([&] { u_strpbrk_nid_postfix(nullptr, nullptr); });
+    Require(Faults([&] { u_strspn_nid_postfix(nullptr, set.data()); }));
+    Require(Faults([&] { u_strcspn_nid_postfix(text.data(), nullptr); }));
+    Require(Faults([&] { u_strpbrk_nid_postfix(nullptr, nullptr); }));
 }
 
 void ReverseSearch() {
@@ -125,10 +134,10 @@ void Tokens() {
     Require(u_strtok_r_nid_postfix(delimitersOnly.data(), u",", &state) == nullptr && state == nullptr);
     const std::array<char16_t, 4> unchanged{',', ',', ',', 0};
     Require(delimitersOnly == unchanged);
-    Throws([&] { u_strtok_r_nid_postfix(text.data(), u",", nullptr); });
+    Require(Faults([&] { u_strtok_r_nid_postfix(text.data(), u",", nullptr); }));
     const auto before = text;
-    Throws([&] { u_strtok_r_nid_postfix(text.data(), nullptr, &state); });
-    Require(text == before && state == nullptr);
+    Require(Faults([&] { u_strtok_r_nid_postfix(text.data(), nullptr, &state); }));
+    Require(text == before && state == text.data());
 }
 
 void SupplementaryTokens() {

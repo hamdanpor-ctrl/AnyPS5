@@ -71,7 +71,7 @@ bool Paired(const char16_t* text, std::size_t position, std::int32_t count) {
 
 std::int32_t Compare(const char16_t* first, const char16_t* second, std::int32_t count, const char* function) {
     if (first == second || count == 0) return 0;
-    if (!first || !second) NotImplemented_nid_no_patch(function);
+    if (!first || !second) GuestFault_nid_no_patch(function);
     for (std::size_t position = 0; count < 0 || position < static_cast<std::size_t>(count); ++position) {
         std::int32_t left = first[position];
         std::int32_t right = second[position];
@@ -113,14 +113,14 @@ extern "C" {
 
 char16_t* APS5_VABI u_memmove_nid_postfix(char16_t* destination, const char16_t* source, std::int32_t count) {
     if (count <= 0) return destination;
-    if (!destination || !source) NotImplemented_nid_no_patch(__func__);
+    if (!destination || !source) GuestFault_nid_no_patch(__func__);
     Icu::MoveGuestUnits(destination, source, static_cast<std::size_t>(count), __func__);
     return destination;
 }
 
 char16_t* APS5_VABI u_memset_nid_postfix(char16_t* destination, char16_t value, std::int32_t count) {
     if (count <= 0) return destination;
-    if (!destination) NotImplemented_nid_no_patch(__func__);
+    if (!destination) GuestFault_nid_no_patch(__func__);
     const auto total = static_cast<std::size_t>(count);
     char16_t chunk[Icu::GuestChunkUnits];
     std::fill_n(chunk, (std::min)(total, Icu::GuestChunkUnits), value);
@@ -134,25 +134,25 @@ char16_t* APS5_VABI u_memset_nid_postfix(char16_t* destination, char16_t value, 
 
 char16_t* APS5_VABI u_memchr_nid_postfix(const char16_t* text, char16_t value, std::int32_t count) {
     if (count <= 0 || (!text && Surrogate(value))) return nullptr;
-    if (!text) NotImplemented_nid_no_patch(__func__);
+    if (!text) GuestFault_nid_no_patch(__func__);
     return u_memchr(text, value, count);
 }
 
 char16_t* APS5_VABI u_memrchr_nid_postfix(const char16_t* text, char16_t value, std::int32_t count) {
     if (count <= 0 || (!text && Surrogate(value))) return nullptr;
-    if (!text) NotImplemented_nid_no_patch(__func__);
+    if (!text) GuestFault_nid_no_patch(__func__);
     return u_memrchr(text, value, count);
 }
 
 char16_t* APS5_VABI u_strchr_nid_postfix(const char16_t* text, char16_t value) {
     if (!text && Surrogate(value)) return nullptr;
-    if (!text) NotImplemented_nid_no_patch(__func__);
+    if (!text) GuestFault_nid_no_patch(__func__);
     return u_strchr(text, value);
 }
 
 char16_t* APS5_VABI u_strrchr_nid_postfix(const char16_t* text, char16_t value) {
     if (!text && Surrogate(value)) return nullptr;
-    if (!text) NotImplemented_nid_no_patch(__func__);
+    if (!text) GuestFault_nid_no_patch(__func__);
     return u_strrchr(text, value);
 }
 

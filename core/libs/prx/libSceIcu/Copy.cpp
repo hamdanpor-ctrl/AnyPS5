@@ -34,7 +34,7 @@ void Copy(char16_t* destination, const char16_t* source, std::size_t units) {
 extern "C" {
 
 char16_t* APS5_VABI u_strcpy_nid_postfix(char16_t* destination, const char16_t* source) {
-    if (!destination || !source) NotImplemented_nid_no_patch(__func__);
+    if (!destination || !source) GuestFault_nid_no_patch(__func__);
     const auto units = TerminatedUnits(source, __func__);
     GuestArena::HostWrite access(destination, Bytes(units, __func__));
     if (!access.Open()) NotImplemented_nid_no_patch(__func__);
@@ -44,7 +44,7 @@ char16_t* APS5_VABI u_strcpy_nid_postfix(char16_t* destination, const char16_t* 
 
 char16_t* APS5_VABI u_strncpy_nid_postfix(char16_t* destination, const char16_t* source, std::int32_t count) {
     if (count <= 0) return destination;
-    if (!destination || !source) NotImplemented_nid_no_patch(__func__);
+    if (!destination || !source) GuestFault_nid_no_patch(__func__);
     auto units = BoundedLength(source, static_cast<std::size_t>(count));
     if (units < static_cast<std::size_t>(count)) ++units;
     GuestArena::HostWrite access(destination, Bytes(units, __func__));
@@ -54,7 +54,7 @@ char16_t* APS5_VABI u_strncpy_nid_postfix(char16_t* destination, const char16_t*
 }
 
 char16_t* APS5_VABI u_strcat_nid_postfix(char16_t* destination, const char16_t* source) {
-    if (!destination || !source) NotImplemented_nid_no_patch(__func__);
+    if (!destination || !source) GuestFault_nid_no_patch(__func__);
     char16_t* end = destination;
     while (*end != 0) ++end;
     const auto units = TerminatedUnits(source, __func__);
@@ -66,7 +66,7 @@ char16_t* APS5_VABI u_strcat_nid_postfix(char16_t* destination, const char16_t* 
 
 char16_t* APS5_VABI u_strncat_nid_postfix(char16_t* destination, const char16_t* source, std::int32_t count) {
     if (count <= 0) return destination;
-    if (!destination || !source) NotImplemented_nid_no_patch(__func__);
+    if (!destination || !source) GuestFault_nid_no_patch(__func__);
     char16_t* end = destination;
     while (*end != 0) ++end;
     const auto units = BoundedLength(source, static_cast<std::size_t>(count));
@@ -79,7 +79,7 @@ char16_t* APS5_VABI u_strncat_nid_postfix(char16_t* destination, const char16_t*
 
 char16_t* APS5_VABI u_memcpy_nid_postfix(char16_t* destination, const char16_t* source, std::int32_t count) {
     if (count > 0) {
-        if (!destination || !source) NotImplemented_nid_no_patch(__func__);
+        if (!destination || !source) GuestFault_nid_no_patch(__func__);
         Icu::MoveGuestUnits(destination, source, static_cast<std::size_t>(count), __func__);
     }
     return destination;
